@@ -1,0 +1,12 @@
+package com.paymentUser.client;
+
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import java.util.Map;
+
+@FeignClient(name = "BOOKING-SERVICE", path = "/api/bookings")
+public interface BookingClient {
+    @GetMapping("/{id}")
+    Map<String, Object> getBookingById(@PathVariable("id") Long id);
+}
