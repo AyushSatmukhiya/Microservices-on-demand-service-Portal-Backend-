@@ -1,5 +1,7 @@
 package com.authuser.entity;
 
+import java.time.LocalDateTime;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -34,6 +36,10 @@ public class User {
     @JsonIgnore
     @Column(name = "auth_token", unique = true)
     private String authToken;
+    
+    @JsonIgnore
+    @Column(name = "token_expiry")
+    private LocalDateTime tokenExpiry;
     
     
     @Enumerated(EnumType.STRING)

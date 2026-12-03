@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.UUID;
 
@@ -55,11 +56,13 @@ public class AuthController {
 
         String token = UUID.randomUUID().toString();
         user.setAuthToken(token);
+        user.setTokenExpiry(LocalDateTime.now().plusMinutes(10));
         userRepository.save(user);
 
         return ResponseEntity.ok(Map.of(
                 "message", "Login Success",
                 "token", token,
+                "expiresAt", user.getTokenExpiry(),
                 "user", user
         ));
     }
@@ -68,6 +71,13 @@ public class AuthController {
     public ResponseEntity<?> validateToken(@RequestParam("token") String token) {
         User user = userRepository.findByAuthToken(token)
                 .orElseThrow(() -> new RuntimeException("Invalid or expired token"));
+        
+        if (user.getTokenExpiry() == null || user.getTokenExpiry().isBefore(LocalDateTime.now())) {
+            user.setAuthToken(null);
+            user.setTokenExpiry(null);
+            userRepository.save(user);
+            return ResponseEntity.status(401).body(Map.of("error", "Session expired. Please login again."));
+        }
         return ResponseEntity.ok(user);
     }
     
@@ -77,5 +87,23 @@ public class AuthController {
                 .orElseThrow(() -> new RuntimeException("User not found with ID: " + id));
         user.setPassword(null);
         return ResponseEntity.ok(user);
+    }
+    
+    
+    @PostMapping("/auth/logout")
+    public ResponseEntity<?> logout(@RequestHeader("Authorization") String authHeader) {
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Token missing"));
+        }
+
+        String token = authHeader.substring(7);
+        User user = userRepository.findByAuthToken(token)
+                .orElseThrow(() -> new RuntimeException("Invalid or already logged out token"));
+
+        user.setAuthToken(null);
+        user.setTokenExpiry(null);
+        userRepository.save(user);
+
+        return ResponseEntity.ok(Map.of("message", "Logged out successfully"));
     }
 }
