@@ -12,6 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api")
@@ -35,7 +36,7 @@ public class AuthController {
         user.setCity(req.getCity());
         user.setRole(Role.valueOf(req.getRole().toUpperCase()));
         User saved = userRepository.save(user);
-        saved.setPassword(null);
+       
         return ResponseEntity.ok(saved);
     }
 
@@ -52,10 +53,24 @@ public class AuthController {
             ));
         }
 
-        user.setPassword(null);
-        return ResponseEntity.ok(Map.of("message", "Login Success", "user", user));
+        String token = UUID.randomUUID().toString();
+        user.setAuthToken(token);
+        userRepository.save(user);
+
+        return ResponseEntity.ok(Map.of(
+                "message", "Login Success",
+                "token", token,
+                "user", user
+        ));
     }
 
+    @GetMapping("/auth/validate")
+    public ResponseEntity<?> validateToken(@RequestParam("token") String token) {
+        User user = userRepository.findByAuthToken(token)
+                .orElseThrow(() -> new RuntimeException("Invalid or expired token"));
+        return ResponseEntity.ok(user);
+    }
+    
     @GetMapping("/users/{id}")
     public ResponseEntity<?>getUserById(@PathVariable Long id) {
         User user = userRepository.findById(id)

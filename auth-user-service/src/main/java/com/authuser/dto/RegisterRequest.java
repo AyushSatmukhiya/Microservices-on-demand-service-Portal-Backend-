@@ -14,6 +14,7 @@ public class RegisterRequest {
     @Email(message = "Please enter a valid email address")
     private String email;
 
+    
     @NotBlank(message = "Password is required")
     @Size(min = 8, max = 30, message = "Password must be between 8 and 30 characters")
     private String password;

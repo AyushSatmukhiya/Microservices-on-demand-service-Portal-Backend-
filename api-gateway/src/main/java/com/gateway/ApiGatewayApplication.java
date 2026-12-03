@@ -6,12 +6,14 @@ import org.springframework.cloud.gateway.server.mvc.filter.LoadBalancerFilterFun
 import org.springframework.cloud.gateway.server.mvc.handler.GatewayRouterFunctions;
 import org.springframework.cloud.gateway.server.mvc.handler.HandlerFunctions;
 import org.springframework.cloud.gateway.server.mvc.predicate.GatewayRequestPredicates;
+import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.servlet.function.RouterFunction;
 import org.springframework.web.servlet.function.ServerResponse;
 
 
 @SpringBootApplication
+@EnableFeignClients
 public class ApiGatewayApplication {
 
 	public static void main(String[] args) {
